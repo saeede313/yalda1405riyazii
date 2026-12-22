@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>شبِ ریاضیِ یلدا | چالش تعاملی</title>
+  <style>
+    :root {
+      --bg1: #160a14;
+      --bg2: #2d1122;
+      --card: rgba(255, 250, 245, 0.96);
+      --ink: #22161c;
+      --muted: #67545c;
+      --ruby: #8f1d2c;
+      --ruby-dark: #6c121e;
+      --gold: #c9922c;
+      --gold-soft: #f9edd2;
+      --pine: #1e5638;
+      --ok-bg: #e7f6ed;
+      --ok-bd: #2e8b57;
+      --ok-tx: #144d2d;
+      --bad-bg: #fcebec;
+      --bad-bd: #c63646;
+      --bad-tx: #7a1824;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      font-family: Tahoma, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 15% 18%, rgba(201, 146, 44, 0.22), transparent 34%),
+        radial-gradient(circle at 85% 82%, rgba(143, 29, 44, 0.38), transparent 40%),
+        linear-gradient(150deg, var(--bg1) 0%, var(--bg2) 55%, #120810 100%);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .frame {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border-radius: 26px;
+      padding: 28px 24px 26px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgba(201, 146, 44, 0.35),
+        inset 0 0 0 6px rgba(201, 146, 44, 0.08);
+      text-align: center;
+    }
+
+    .frame.game-mode {
+      max-width: 660px;
+      text-align: right;
+    }
+
+    .corner-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      opacity: 0.75;
+    }
+    .dot.r { background: var(--ruby); }
+    .dot.g { background: var(--pine); }
+
+    .badge {
+      display: inline-block;
+      background: var(--gold-soft);
+      color: #7d5610;
+      border: 1px solid rgba(201, 146, 44, 0.45);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin: 10px 0 14px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 25px;
+      line-height: 1.5;
+      color: var(--ruby-dark);
+      font-weight: 800;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      line-height: 1.7;
+      color: var(--ink);
+    }
+
+    .story-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ruby);
+      background: #fae8ea;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .lead {
+      margin: 0 0 20px;
+      font-size: 14.5px;
+      line-height: 1.9;
+      color: var(--muted);
+    }
+
+    .vis {
+      background: linear-gradient(180deg, #fffaf2 0%, #f5ece0 100%);
+      border: 1.5px solid #e6d6be;
+      border-radius: 18px;
+      padding: 12px;
+      margin: 12px 0 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 0 2px 8px rgba(108, 18, 30, 0.05);
+    }
+
+    .cover-vis {
+      background: linear-gradient(160deg, #250f1e 0%, #3a1527 100%);
+      border: 1.5px solid rgba(201, 146, 44, 0.55);
+      border-radius: 20px;
+      padding: 10px;
+      margin: 0 0 12px;
+    }
+
+    canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .progress {
+      width: 100%;
+      height: 8px;
+      background: #eadfd3;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .progress > div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--ruby), var(--gold));
+      transition: width 0.35s ease;
+    }
+
+    .opts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .opts { grid-template-columns: 1fr; }
+      .frame { padding: 22px 18px; }
+    }
+
+    button {
+      font-family: inherit;
+      padding: 13px 15px;
+      border-radius: 13px;
+      border: 1.5px solid #e2d5c7;
+      background: #fcf9f5;
+      color: var(--ink);
+      font-size: 14.5px;
+      line-height: 1.55;
+      cursor: pointer;
+      text-align: right;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--gold);
+      background: #fff4df;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--ruby) 0%, var(--ruby-dark) 100%);
+      color: #fff;
+      border: 0;
+      text-align: center;
+      font-weight: 700;
+      font-size: 16px;
+      padding: 15px 22px;
+      width: 100%;
+      margin-top: 8px;
+      box-shadow: 0 10px 22px rgba(143, 29, 44, 0.28);
+    }
+    .primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #a12233 0%, var(--ruby) 100%);
+    }
+
+    .ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-bd);
+      color: var(--ok-tx);
+      font-weight: 700;
+    }
+
+    .bad {
+      background: var(--bad-bg);
+      border-color: var(--bad-bd);
+      color: var(--bad-tx);
+    }
+
+    .fb {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 13px;
+      background: #faf3e8;
+      border-right: 4px solid var(--gold);
+      color: #3c2e28;
+      font-size: 13.5px;
+      line-height: 1.8;
+      display: none;
+    }
+
+    .score-box {
+      background: linear-gradient(160deg, #250f1e 0%, #3a1527 100%);
+      color: #fff7ee;
+      border-radius: 18px;
+      padding: 20px;
+      margin: 14px 0 18px;
+      border: 1.5px solid rgba(201, 146, 44, 0.5);
+    }
+    .score-big {
+      font-size: 40px;
+      font-weight: 800;
+      color: #f3c46b;
+      margin: 6px 0;
+    }
+
+    .hide { display: none; }
+  </style>
+</head>
+<body>
+  <div class="frame" id="mainCard">
+    <div id="s0">
+      <div class="corner-dots"><span class="dot r"></span><span class="dot"></span><span class="dot g"></span></div>
+      <div class="vis cover-vis">
+        <canvas id="cv0" width="420" height="150"></canvas>
+      </div>
+      <div class="badge">پروژه‌ی هنری و ریاضی • شب یلدا</div>
+      <h1>شبِ ریاضیِ یلدا: از انار تا ستاره</h1>
+      <p class="lead">
+        شش معمای کوتاه و یلدایی در کنارِ سفره‌ی شب چله؛ از تقسیمِ هندوانه و نسبتِ شب و روز تا شانسِ پیدا کردنِ دانه‌های یاقوتیِ انار و فال حافظ.
+      </p>
+      <button class="primary" onclick="start()">شروع سفر یلدایی</button>
+    </div>
+
+    <div id="s1" class="hide">
+      <div class="top-bar" id="top"></div>
+      <div class="progress"><div id="barFill"></div></div>
+      <div class="story-tag" id="storyTag"></div>
+      <h2 id="q"></h2>
+      <div class="vis"><canvas id="cv" width="400" height="136"></canvas></div>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb"></div>
+      <button id="next" class="primary hide" onclick="nextQ()">مرحله بعد</button>
+    </div>
+
+    <div id="s2" class="hide" style="text-align:center;">
+      <div class="corner-dots"><span class="dot g"></span><span class="dot"></span><span class="dot r"></span></div>
+      <div class="badge">پایانِ سفرِ یلدایی</div>
+      <h1 id="rankTitle">یلداتان مبارک!</h1>
+      <div class="score-box">
+        <div style="font-size:13px;opacity:0.85;">امتیاز نهایی شما</div>
+        <div class="score-big" id="res"></div>
+        <div id="resSub" style="font-size:13.5px;color:#f5dfc0;"></div>
+      </div>
+      <p class="lead" id="resNote"></p>
+      <button class="primary" onclick="start()">یک دورِ دیگر در شب یلدا</button>
+    </div>
+  </div>
+
+  <script>
+    const Q = [
+      {
+        tag: "معمای اول • ساعتِ یلدا",
+        q: "در بلندترین شب سال، خورشید ساعت ۵ عصر غروب می‌کند و ۷ صبح طلوع می‌کند. اگر سهمِ خواب و دورهمی را در همین شب ۱۴ ساعت بگیریم، نسبتِ طولِ شب به طولِ روز چقدر است؟",
+        o: ["۷ به ۵", "۵ به ۷", "۷ به ۱۲", "۳ به ۲"],
+        a: 0,
+        e: "طول شب ۱۴ ساعت و طول روز ۲۴ − ۱۴ = ۱۰ ساعت است؛ نسبت ۱۴ به ۱۰ پس از ساده‌شدن می‌شود ۷ به ۵."
+      },
+      {
+        tag: "معمای دوم • نقطه‌ی اوجِ سال",
+        q: "اگر طولِ شب‌های پاییز و زمستان را روی یک منحنی رسم کنیم، شبِ یلدا دقیقاً روی کدام نقطه‌ی منحنی می‌نشیند؟",
+        o: ["بلندترین قله (بیشترین مقدار)", "گودترین دره (کمترین مقدار)", "دقیقاً وسطِ خطِ صاف", "نقطه‌ی شروعِ محور"],
+        a: 0,
+        e: "تا شب یلدا شب‌ها بلندتر می‌شوند، در یلدا به بیشترین مقدار می‌رسند و از فردای آن دوباره کوتاه‌تر می‌شوند."
+      },
+      {
+        tag: "معمای سوم • برشِ هندوانه‌ی مادربزرگ",
+        q: "مادربزرگ یک هندوانه‌ی گِرد را طوری برش زد که زاویه‌ی مرکزیِ هر قاچ ۴۵ درجه شد. چند مهمان می‌توانند هرکدام یک قاچِ مساوی بگیرند؟",
+        o: ["۶ مهمان", "۸ مهمان", "۹ مهمان", "۱۲ مهمان"],
+        a: 1,
+        e: "یک دایره‌ی کامل ۳۶۰ درجه است؛ ۳۶۰ تقسیم بر ۴۵ برابر با ۸ قاچِ مساوی می‌شود."
+      },
+      {
+        tag: "معمای چهارم • سینیِ انار و هندسه",
+        q: "سینیِ بزرگِ یلدا، شعاعی دقیقاً ۲ برابرِ پیش‌دستیِ انار دارد. اگر بخواهیم کفِ هر دو را با برگِ پاییزی بپوشانیم، سینیِ بزرگ چند برابرِ پیش‌دستی برگ لازم دارد؟",
+        o: ["۲ برابر", "۳ برابر", "۴ برابر", "۶ برابر"],
+        a: 2,
+        e: "مساحت دایره با مجذورِ شعاع نسبت دارد؛ پس با ۲ برابر شدنِ شعاع، مساحت ۲×۲ یعنی ۴ برابر می‌شود."
+      },
+      {
+        tag: "معمای پنجم • آجیلِ خوش‌شانس",
+        q: "در کاسه‌ی آجیلِ مشکل‌گشا ۱۵ پسته، ۱۰ بادام و ۵ گردو هست. اگر چشم‌بسته یک دانه برداریم، احتمالِ اینکه پسته باشد چقدر است؟",
+        o: ["۱ به ۳", "۱ به ۲", "۲ به ۳", "۱ به ۵"],
+        a: 0,
+        e: "جمع کل دانه‌ها ۱۵+۱۰+۵ = ۳۰ تاست و ۱۵ تا پسته داریم؛ نسبت ۱۵ به ۳۰ می‌شود ۱ به ۲!"
+      },
+      {
+        tag: "معمای ششم • دیوانِ حافظ",
+        q: "برای گرفتنِ فال، قرار است از بینِ ۴ غزلِ عاشقانه، ۳ غزلِ امیدبخش و ۱ غزلِ پندآموز یکی را تصادفی باز کنیم. شانسِ اینکه فالِ شما «امیدبخش» یا «پندآموز» باشد چقدر است؟",
+        o: ["۱ به ۴", "۱ به ۲", "۳ به ۸", "۳ به ۴"],
+        a: 1,
+        e: "مجموع غزل‌ها ۴+۳+۱ = ۸ است. تعداد حالت‌های امیدبخش یا پندآموز ۳+۱ = ۴ است؛ پس شانس ۴ به ۸ یعنی ۱ به ۲ است."
+      }
+    ];
+    // اصلاح کلید سوال ۵ (۱۵ از ۳۰ = ۱ به ۲)
+    Q[4].a = 1;
+    Q[4].e = "مجموع دانه‌ها ۱۵ + ۱۰ + ۵ = ۳۰ عدد است. چون ۱۵ پسته داریم، احتمال برابر با ۱۵ به ۳۰ یعنی ۱ به ۲ (۵۰٪) است.";
+
+    const fa = s => String(s).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+
+    const cv0 = document.getElementById("cv0"), ctx0 = cv0.getContext("2d");
+    function drawCoverArt() {
+      const w = cv0.width, h = cv0.height;
+      ctx0.clearRect(0, 0, w, h);
+
+      // ستاره‌های طلایی پس‌زمینه
+      const stars = [[36,28,2.2],[78,54,1.6],[118,22,2],[300,26,2.3],[352,48,1.7],[384,22,2.1],[60,115,1.5],[360,118,1.8],[255,18,1.4]];
+      stars.forEach(([x,y,r]) => {
+        ctx0.fillStyle = "rgba(243,196,107,0.85)";
+        ctx0.beginPath(); ctx0.arc(x, y, r, 0, Math.PI*2); ctx0.fill();
+      });
+
+      // هلال ماه طلایی در سمت چپ
+      ctx0.fillStyle = "#f3c46b";
+      ctx0.beginPath(); ctx0.arc(72, 74, 24, 0, Math.PI*2); ctx0.fill();
+      ctx0.fillStyle = "#2b1121";
+      ctx0.beginPath(); ctx0.arc(82, 68, 22, 0, Math.PI*2); ctx0.fill();
+
+      // قاچ هندوانه‌ی هنری در مرکز
+      const cx = 210, cy = 48, r = 74;
+      ctx0.beginPath();
+      ctx0.arc(cx, cy, r, 0.14*Math.PI, 0.86*Math.PI);
+      ctx0.closePath();
+      ctx0.fillStyle = "#1f5a36";
+      ctx0.fill();
+
+      ctx0.beginPath();
+      ctx0.arc(cx, cy, r - 8, 0.16*Math.PI, 0.84*Math.PI);
+      ctx0.closePath();
+      ctx0.fillStyle = "#f7f3eb";
+      ctx0.fill();
+
+      ctx0.beginPath();
+      ctx0.arc(cx, cy, r - 15, 0.18*Math.PI, 0.82*Math.PI);
+      ctx0.closePath();
+      ctx0.fillStyle = "#d93848";
+      ctx0.fill();
+
+      ctx0.fillStyle = "#1c1215";
+      [[182,82],[210,90],[238,82],[196,100],[224,100],[210,74]].forEach(([x,y]) => {
+        ctx0.beginPath(); ctx0.ellipse(x, y, 2.8, 4.6, 0, 0, Math.PI*2); ctx0.fill();
+      });
+
+      // انارِ کوچک در سمت راست
+      ctx0.fillStyle = "#b51e34";
+      ctx0.beginPath(); ctx0.arc(342, 84, 22, 0, Math.PI*2); ctx0.fill();
+      ctx0.beginPath();
+      ctx0.moveTo(333, 64); ctx0.lineTo(337, 54); ctx0.lineTo(342, 61);
+      ctx0.lineTo(347, 54); ctx0.lineTo(351, 64); ctx0.closePath();
+      ctx0.fill();
+      ctx0.fillStyle = "rgba(255,220,220,0.35)";
+      ctx0.beginPath(); ctx0.arc(334, 77, 5, 0, Math.PI*2); ctx0.fill();
+    }
+    drawCoverArt();
+
+    const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+    function drawShape(idx) {
+      const w = cv.width, h = cv.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (idx === 0) {
+        // نوار شب و روز + ماه و خورشید
+        ctx.fillStyle = "#2b1536";
+        ctx.fillRect(36, 46, 192, 46);
+        ctx.fillStyle = "#eab34d";
+        ctx.fillRect(228, 46, 136, 46);
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+        ctx.strokeRect(36, 46, 328, 46);
+        ctx.fillStyle = "#fff"; ctx.font = "bold 14px Tahoma";
+        ctx.textAlign = "center";
+        ctx.fillText("شب: ۱۴ ساعت", 132, 74);
+        ctx.fillStyle = "#261710";
+        ctx.fillText("روز: ۱۰ ساعت", 296, 74);
+      } else if (idx === 1) {
+        // منحنی طول شب با نقطه اوج درخشان
+        ctx.strokeStyle = "#cbb79e"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(34, 108); ctx.lineTo(366, 108); ctx.stroke();
+        ctx.strokeStyle = "#8f1d2c"; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(40, 102); ctx.quadraticCurveTo(200, 4, 360, 102); ctx.stroke();
+        ctx.fillStyle = "rgba(217,56,72,0.22)";
+        ctx.beginPath(); ctx.arc(200, 53, 15, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#d93848";
+        ctx.beginPath(); ctx.arc(200, 53, 7, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#5c1420"; ctx.font = "bold 13px Tahoma"; ctx.textAlign = "center";
+        ctx.fillText("شب یلدا (اوج)", 200, 30);
+      } else if (idx === 2) {
+        // هندوانه ۸ قاچی
+        const cx = 200, cy = 68, r = 50;
+        ctx.fillStyle = "#1f5a36"; ctx.beginPath(); ctx.arc(cx, cy, r+6, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#d93848"; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = "#fff4df"; ctx.lineWidth = 2;
+        for (let k = 0; k < 8; k++) {
+          const a = k * Math.PI / 4;
+          ctx.beginPath(); ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); ctx.stroke();
+        }
+        ctx.fillStyle = "#fff"; ctx.font = "bold 12px Tahoma"; ctx.textAlign = "center";
+        ctx.fillText("۴۵°", cx + 26, cy - 12);
+      } else if (idx === 3) {
+        // مقایسه شعاع پیش‌دستی و سینی
+        ctx.fillStyle = "rgba(201,146,44,0.18)";
+        ctx.strokeStyle = "#b37c19"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(118, 68, 22, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "rgba(143,29,44,0.15)";
+        ctx.strokeStyle = "#8f1d2c"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(270, 68, 44, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#3a2923"; ctx.font = "bold 12px Tahoma"; ctx.textAlign = "center";
+        ctx.fillText("r", 118, 112);
+        ctx.fillText("2r", 270, 126);
+      } else if (idx === 4) {
+        // نوار ترکیب آجیل مشکل‌گشا
+        ctx.fillStyle = "#5b8a47"; ctx.fillRect(40, 44, 160, 44);
+        ctx.fillStyle = "#a67549"; ctx.fillRect(200, 44, 106, 44);
+        ctx.fillStyle = "#6e472c"; ctx.fillRect(306, 44, 54, 44);
+        ctx.fillStyle = "#fff"; ctx.font = "bold 12.5px Tahoma"; ctx.textAlign = "center";
+        ctx.fillText("پسته ۱۵", 120, 71);
+        ctx.fillText("بادام ۱۰", 253, 71);
+        ctx.fillText("گردو ۵", 333, 71);
+      } else {
+        // سه دسته غزل حافظ
+        const items = [
+          { x: 54, w: 120, c: "#8f1d2c", t: "عاشقانه (۴)" },
+          { x: 184, w: 96, c: "#c9922c", t: "امیدبخش (۳)" },
+          { x: 290, w: 56, c: "#1e5638", t: "پند (۱)" }
+        ];
+        items.forEach(it => {
+          ctx.fillStyle = it.c;
+          ctx.fillRect(it.x, 42, it.w, 50);
+          ctx.fillStyle = "#fff"; ctx.font = "bold 11.5px Tahoma"; ctx.textAlign = "center";
+          ctx.fillText(it.t, it.x + it.w / 2, 72);
+        });
+      }
+    }
+
+    let i = 0, sc = 0;
+    const mainCard = document.getElementById("mainCard");
+    const s0 = document.getElementById("s0");
+    const s1 = document.getElementById("s1");
+    const s2 = document.getElementById("s2");
+    const topEl = document.getElementById("top");
+    const barFill = document.getElementById("barFill");
+    const storyTag = document.getElementById("storyTag");
+    const qEl = document.getElementById("q");
+    const opts = document.getElementById("opts");
+    const fb = document.getElementById("fb");
+    const nextBtn = document.getElementById("next");
+    const resEl = document.getElementById("res");
+    const resSub = document.getElementById("resSub");
+    const resNoteEl = document.getElementById("resNote");
+
+    function start() {
+      i = 0; sc = 0;
+      s0.className = "hide";
+      s2.className = "hide";
+      s1.className = "";
+      mainCard.classList.add("game-mode");
+      draw();
+    }
+
+    function draw() {
+      const x = Q[i];
+      topEl.innerHTML = `<span>معمای ${fa(i + 1)} از ${fa(Q.length)}</span><span>امتیاز: ${fa(sc)}</span>`;
+      barFill.style.width = `${(i / Q.length) * 100}%`;
+      storyTag.textContent = x.tag;
+      qEl.textContent = x.q;
+      drawShape(i);
+      fb.style.display = "none";
+      nextBtn.classList.add("hide");
+      opts.innerHTML = "";
+      x.o.forEach((t, k) => {
+        const b = document.createElement("button");
+        b.textContent = t;
+        b.onclick = () => pick(k, b);
+        opts.appendChild(b);
+      });
+    }
+
+    function pick(k, b) {
+      const x = Q[i];
+      [...opts.children].forEach(z => z.disabled = true);
+      if (k === x.a) {
+        b.classList.add("ok");
+        sc += 20;
+        fb.textContent = "آفرین، درست بود! " + x.e;
+      } else {
+        b.classList.add("bad");
+        opts.children[x.a].classList.add("ok");
+        fb.textContent = "پاسخ درست: «" + x.o[x.a] + "» — " + x.e;
+      }
+      fb.style.display = "block";
+      nextBtn.textContent = i === Q.length - 1 ? "مشاهده‌ی نتیجه‌ی یلدایی" : "معمای بعدی";
+      nextBtn.classList.remove("hide");
+    }
+
+    function nextQ() {
+      i++;
+      if (i < Q.length) draw();
+      else {
+        barFill.style.width = "100%";
+        s1.className = "hide";
+        s2.className = "";
+        mainCard.classList.remove("game-mode");
+        const total = Q.length * 20;
+        resEl.textContent = `${fa(sc)} از ${fa(total)}`;
+        if (sc >= 100) {
+          resSub.textContent = "لقب شما: ستاره‌ی شب یلدا";
+          resNoteEl.textContent = "فوق‌العاده! هم در هندسه و نسبت‌ها دقیق بودی، هم در شانس و احتمالِ سفره‌ی یلدا.";
+        } else if (sc >= 60) {
+          resSub.textContent = "لقب شما: حافظِ ریاضی‌دان";
+          resNoteEl.textContent = "خیلی خوب بود! با یک دورِ دیگر می‌توانی به امتیاز کامل برسی.";
+        } else {
+          resSub.textContent = "لقب شما: همراهِ سفره‌ی یلدا";
+          resNoteEl.textContent = "شروعِ شیرینی بود؛ یک بار دیگر معماها را امتحان کن تا نکته‌ها کاملاً جا بیفتند.";
+        }
+      }
+    }
+  </script>
+</body>
+</html>

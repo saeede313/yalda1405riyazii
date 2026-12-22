@@ -1,11 +1,27 @@
-<div align="center">
+# شبِ ریاضیِ یلدا (Yalda Math Game)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+چالش تعاملی شب یلدا با شش معمای کوتاه ریاضی، تصویرسازی‌های هندسی روی Canvas و محاسبه‌ی امتیاز و لقب نهایی.
 
-  <h1>Built with AI Studio</h2>
+## اجرای محلی (Local Development)
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+```bash
+npm install
+npm run dev
+```
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+ساخت نسخه‌ی نهایی برای انتشار:
 
-</div>
+```bash
+npm run build
+```
+
+## انتشار روی GitHub و Netlify
+
+1. پروژه را از طریق دکمه‌ی **GitHub** روی یک مخزن (Repository) جدید در گیت‌هاب ذخیره کنید.
+2. وارد [Netlify](https://app.netlify.com) شوید و روی **Add new site → Import an existing project** کلیک کنید.
+3. **GitHub** را انتخاب کنید و مخزن همین پروژه را وصل کنید.
+4. فایل `netlify.toml` تنظیمات را به‌صورت خودکار انجام می‌دهد:
+   - **Build command:** `npm run build`
+   - **Publish directory:** `dist`
+   - **Node version:** `22`
+5. روی **Deploy site** کلیک کنید تا لینک عمومی بازی آماده شود. از این به بعد هر تغییری که در گیت‌هاب Push کنید، به‌صورت خودکار روی Netlify به‌روزرسانی می‌شود.

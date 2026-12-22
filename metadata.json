@@ -1,0 +1,6 @@
+{
+  "name": "شبِ ریاضیِ یلدا",
+  "description": "چالش تعاملی شب یلدا با شش معمای ریاضی، تصویرسازی‌های هندسی و محاسبه‌ی امتیاز و لقب نهایی.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

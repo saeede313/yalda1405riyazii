@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
+  --color-yalda-bg1: #160a14;
+  --color-yalda-bg2: #2d1122;
+  --color-yalda-bg3: #120810;
+  --color-yalda-card: rgba(255, 250, 245, 0.96);
+  --color-yalda-ink: #22161c;
+  --color-yalda-muted: #67545c;
+  --color-yalda-ruby: #8f1d2c;
+  --color-yalda-ruby-dark: #6c121e;
+  --color-yalda-gold: #c9922c;
+  --color-yalda-gold-soft: #f9edd2;
+  --color-yalda-gold-ink: #7d5610;
+  --color-yalda-pine: #1e5638;
+  --color-yalda-ok-bg: #e7f6ed;
+  --color-yalda-ok-bd: #2e8b57;
+  --color-yalda-ok-tx: #144d2d;
+  --color-yalda-bad-bg: #fcebec;
+  --color-yalda-bad-bd: #c63646;
+  --color-yalda-bad-tx: #7a1824;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    color: var(--color-yalda-ink);
+    background:
+      radial-gradient(circle at 15% 18%, rgba(201, 146, 44, 0.22), transparent 34%),
+      radial-gradient(circle at 85% 82%, rgba(143, 29, 44, 0.38), transparent 40%),
+      linear-gradient(150deg, var(--color-yalda-bg1) 0%, var(--color-yalda-bg2) 55%, var(--color-yalda-bg3) 100%);
+    overflow-x: hidden;
+  }
+}
+
+.yalda-frame {
+  background: var(--color-yalda-card);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(201, 146, 44, 0.35),
+    inset 0 0 0 6px rgba(201, 146, 44, 0.08);
+}
+
+.yalda-cover-vis {
+  background: linear-gradient(160deg, #250f1e 0%, #3a1527 100%);
+  border: 1.5px solid rgba(201, 146, 44, 0.55);
+}
+
+.yalda-diagram-vis {
+  background: linear-gradient(180deg, #fffaf2 0%, #f5ece0 100%);
+  border: 1.5px solid #e6d6be;
+  box-shadow: inset 0 2px 8px rgba(108, 18, 30, 0.05);
+}
+
+.yalda-primary-btn {
+  background: linear-gradient(135deg, var(--color-yalda-ruby) 0%, var(--color-yalda-ruby-dark) 100%);
+  box-shadow: 0 10px 22px rgba(143, 29, 44, 0.28);
+}
+
+.yalda-primary-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #a12233 0%, var(--color-yalda-ruby) 100%);
+}
+
+.yalda-score-box {
+  background: linear-gradient(160deg, #250f1e 0%, #3a1527 100%);
+  border: 1.5px solid rgba(201, 146, 44, 0.5);
+}
+
+.yalda-progress-fill {
+  background: linear-gradient(90deg, var(--color-yalda-ruby), var(--color-yalda-gold));
+}
