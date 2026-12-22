@@ -2,24 +2,17 @@
 
 @theme {
   --font-sans: "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
-  --color-yalda-bg1: #160a14;
-  --color-yalda-bg2: #2d1122;
-  --color-yalda-bg3: #120810;
-  --color-yalda-card: rgba(255, 250, 245, 0.96);
-  --color-yalda-ink: #22161c;
-  --color-yalda-muted: #67545c;
-  --color-yalda-ruby: #8f1d2c;
-  --color-yalda-ruby-dark: #6c121e;
-  --color-yalda-gold: #c9922c;
-  --color-yalda-gold-soft: #f9edd2;
-  --color-yalda-gold-ink: #7d5610;
-  --color-yalda-pine: #1e5638;
-  --color-yalda-ok-bg: #e7f6ed;
-  --color-yalda-ok-bd: #2e8b57;
-  --color-yalda-ok-tx: #144d2d;
-  --color-yalda-bad-bg: #fcebec;
-  --color-yalda-bad-bd: #c63646;
-  --color-yalda-bad-tx: #7a1824;
+  --color-yalda-night: #0c0510;
+  --color-yalda-plum: #210b1d;
+  --color-yalda-burgundy: #391125;
+  --color-yalda-ivory: #fff8ef;
+  --color-yalda-cream: #ead8c7;
+  --color-yalda-muted: #c9b2a4;
+  --color-yalda-ruby: #c52a42;
+  --color-yalda-ruby-deep: #85162a;
+  --color-yalda-gold: #f4c56a;
+  --color-yalda-gold-deep: #c98f29;
+  --color-yalda-emerald: #2a9d68;
 }
 
 @layer base {
@@ -31,48 +24,214 @@
     margin: 0;
     min-height: 100vh;
     font-family: var(--font-sans);
-    color: var(--color-yalda-ink);
+    color: var(--color-yalda-ivory);
     background:
-      radial-gradient(circle at 15% 18%, rgba(201, 146, 44, 0.22), transparent 34%),
-      radial-gradient(circle at 85% 82%, rgba(143, 29, 44, 0.38), transparent 40%),
-      linear-gradient(150deg, var(--color-yalda-bg1) 0%, var(--color-yalda-bg2) 55%, var(--color-yalda-bg3) 100%);
+      radial-gradient(circle at 20% 15%, #2b0f26 0%, transparent 50%),
+      radial-gradient(circle at 80% 85%, #3c1125 0%, transparent 52%),
+      linear-gradient(155deg, #0b040f 0%, #1c091a 48%, #0d0511 100%);
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
   }
 }
 
-.yalda-frame {
-  background: var(--color-yalda-card);
+/* Animated atmospheric aurora orbs (compositor-only transform & opacity) */
+.yalda-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(88px);
+  will-change: transform, opacity;
+}
+
+.yalda-orb-gold {
+  top: -12%;
+  right: -8%;
+  width: 52vw;
+  height: 52vw;
+  max-width: 680px;
+  max-height: 680px;
+  background: radial-gradient(circle, rgba(244, 197, 106, 0.28) 0%, rgba(201, 143, 41, 0.08) 45%, transparent 72%);
+  animation: yaldaDriftGold 18s ease-in-out infinite alternate;
+}
+
+.yalda-orb-ruby {
+  bottom: -16%;
+  left: -10%;
+  width: 56vw;
+  height: 56vw;
+  max-width: 740px;
+  max-height: 740px;
+  background: radial-gradient(circle, rgba(197, 42, 66, 0.34) 0%, rgba(133, 22, 42, 0.12) 46%, transparent 74%);
+  animation: yaldaDriftRuby 22s ease-in-out infinite alternate;
+}
+
+.yalda-orb-emerald {
+  top: 48%;
+  right: 45%;
+  width: 38vw;
+  height: 38vw;
+  max-width: 500px;
+  max-height: 500px;
+  background: radial-gradient(circle, rgba(30, 114, 75, 0.2) 0%, transparent 70%);
+  animation: yaldaDriftEmerald 26s ease-in-out infinite alternate;
+}
+
+.yalda-orb-plum {
+  top: 12%;
+  left: 18%;
+  width: 42vw;
+  height: 42vw;
+  max-width: 540px;
+  max-height: 540px;
+  background: radial-gradient(circle, rgba(122, 39, 98, 0.26) 0%, transparent 72%);
+  animation: yaldaDriftPlum 20s ease-in-out infinite alternate;
+}
+
+.yalda-vignette {
+  background: radial-gradient(circle at 50% 45%, transparent 38%, rgba(8, 3, 12, 0.56) 100%);
+}
+
+@keyframes yaldaDriftGold {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.85; }
+  100% { transform: translate3d(-8vw, 7vh, 0) scale(1.16); opacity: 1; }
+}
+
+@keyframes yaldaDriftRuby {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.9; }
+  100% { transform: translate3d(9vw, -8vh, 0) scale(1.14); opacity: 0.72; }
+}
+
+@keyframes yaldaDriftEmerald {
+  0% { transform: translate3d(0, 0, 0) scale(0.95); opacity: 0.55; }
+  100% { transform: translate3d(10vw, -10vh, 0) scale(1.2); opacity: 0.85; }
+}
+
+@keyframes yaldaDriftPlum {
+  0% { transform: translate3d(0, 0, 0) scale(1.05); opacity: 0.65; }
+  100% { transform: translate3d(-6vw, 9vh, 0) scale(0.92); opacity: 0.9; }
+}
+
+@keyframes yaldaFadeIn {
+  0% { opacity: 0.85; transform: translate3d(0, 6px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.yalda-fade-in {
+  animation: yaldaFadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yalda-orb,
+  .yalda-fade-in {
+    animation: none !important;
+  }
+}
+
+/* Luxury frosted glass card surfaces */
+.yalda-glass-card {
+  background: linear-gradient(
+    145deg,
+    rgba(48, 18, 40, 0.48) 0%,
+    rgba(20, 8, 22, 0.62) 100%
+  );
+  backdrop-filter: blur(28px) saturate(155%);
+  -webkit-backdrop-filter: blur(28px) saturate(155%);
+  border: 1px solid rgba(244, 197, 106, 0.28);
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.45),
-    0 0 0 1px rgba(201, 146, 44, 0.35),
-    inset 0 0 0 6px rgba(201, 146, 44, 0.08);
+    0 32px 90px rgba(0, 0, 0, 0.56),
+    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+    0 1px 0 rgba(255, 236, 196, 0.32) inset;
 }
 
-.yalda-cover-vis {
-  background: linear-gradient(160deg, #250f1e 0%, #3a1527 100%);
-  border: 1.5px solid rgba(201, 146, 44, 0.55);
+.yalda-glass-option {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 245, 232, 0.09) 0%,
+    rgba(255, 245, 232, 0.04) 100%
+  );
+  border: 1px solid rgba(255, 232, 196, 0.16);
+  box-shadow: 0 1px 0 rgba(255, 242, 214, 0.12) inset;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
-.yalda-diagram-vis {
-  background: linear-gradient(180deg, #fffaf2 0%, #f5ece0 100%);
-  border: 1.5px solid #e6d6be;
-  box-shadow: inset 0 2px 8px rgba(108, 18, 30, 0.05);
+.yalda-glass-option:hover:not(:disabled) {
+  transform: translate3d(0, -2px, 0);
+  background: linear-gradient(
+    145deg,
+    rgba(244, 197, 106, 0.2) 0%,
+    rgba(197, 42, 66, 0.14) 100%
+  );
+  border-color: rgba(244, 197, 106, 0.55);
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.28),
+    0 1px 0 rgba(255, 238, 196, 0.24) inset;
+}
+
+.yalda-glass-ok {
+  background: linear-gradient(
+    145deg,
+    rgba(30, 128, 82, 0.36) 0%,
+    rgba(18, 76, 52, 0.44) 100%
+  );
+  border: 1px solid rgba(74, 222, 148, 0.58);
+  box-shadow:
+    0 10px 26px rgba(16, 110, 68, 0.26),
+    0 1px 0 rgba(167, 243, 208, 0.28) inset;
+}
+
+.yalda-glass-bad {
+  background: linear-gradient(
+    145deg,
+    rgba(186, 36, 58, 0.38) 0%,
+    rgba(110, 20, 34, 0.44) 100%
+  );
+  border: 1px solid rgba(251, 113, 133, 0.58);
+  box-shadow:
+    0 10px 26px rgba(145, 24, 44, 0.26),
+    0 1px 0 rgba(254, 205, 211, 0.22) inset;
+}
+
+.yalda-glass-feedback {
+  background: linear-gradient(
+    145deg,
+    rgba(244, 197, 106, 0.12) 0%,
+    rgba(42, 17, 36, 0.46) 100%
+  );
+  border: 1px solid rgba(244, 197, 106, 0.32);
+  box-shadow: 0 1px 0 rgba(255, 236, 196, 0.14) inset;
+}
+
+.yalda-glass-subpanel {
+  background: rgba(14, 6, 15, 0.45);
+  border: 1px solid rgba(244, 197, 106, 0.2);
 }
 
 .yalda-primary-btn {
-  background: linear-gradient(135deg, var(--color-yalda-ruby) 0%, var(--color-yalda-ruby-dark) 100%);
-  box-shadow: 0 10px 22px rgba(143, 29, 44, 0.28);
+  background: linear-gradient(135deg, #c92d45 0%, #8e182b 58%, #701222 100%);
+  border: 1px solid rgba(244, 197, 106, 0.42);
+  box-shadow:
+    0 14px 32px rgba(163, 27, 49, 0.42),
+    0 1px 0 rgba(255, 232, 185, 0.32) inset;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .yalda-primary-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #a12233 0%, var(--color-yalda-ruby) 100%);
-}
-
-.yalda-score-box {
-  background: linear-gradient(160deg, #250f1e 0%, #3a1527 100%);
-  border: 1.5px solid rgba(201, 146, 44, 0.5);
+  transform: translate3d(0, -1px, 0);
+  filter: brightness(1.08);
+  box-shadow:
+    0 18px 36px rgba(197, 42, 66, 0.5),
+    0 1px 0 rgba(255, 240, 200, 0.4) inset;
 }
 
 .yalda-progress-fill {
-  background: linear-gradient(90deg, var(--color-yalda-ruby), var(--color-yalda-gold));
+  background: linear-gradient(90deg, #f4c56a 0%, #e06d44 50%, #c92d45 100%);
+  box-shadow: 0 0 14px rgba(244, 197, 106, 0.5);
+}
+
+.yalda-art-scrim {
+  background: linear-gradient(180deg, rgba(12, 5, 16, 0) 42%, rgba(16, 6, 18, 0.72) 100%);
 }

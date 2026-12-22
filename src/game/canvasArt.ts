@@ -18,7 +18,6 @@ export function drawCoverArt(canvas: HTMLCanvasElement): void {
   const ctx = prepareCanvas(canvas, w, h);
   if (!ctx) return;
 
-  // Golden night stars
   const stars: [number, number, number][] = [
     [36, 28, 2.2],
     [78, 54, 1.6],
@@ -31,30 +30,28 @@ export function drawCoverArt(canvas: HTMLCanvasElement): void {
     [255, 18, 1.4],
   ];
   stars.forEach(([x, y, r]) => {
-    ctx.fillStyle = 'rgba(243,196,107,0.85)';
+    ctx.fillStyle = 'rgba(244,197,106,0.9)';
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
   });
 
-  // Golden crescent moon on the left
-  ctx.fillStyle = '#f3c46b';
+  ctx.fillStyle = '#f4c56a';
   ctx.beginPath();
   ctx.arc(72, 74, 24, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#2b1121';
+  ctx.fillStyle = '#240c1f';
   ctx.beginPath();
   ctx.arc(82, 68, 22, 0, Math.PI * 2);
   ctx.fill();
 
-  // Artistic watermelon slice in the center
   const cx = 210;
   const cy = 48;
   const r = 74;
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0.14 * Math.PI, 0.86 * Math.PI);
   ctx.closePath();
-  ctx.fillStyle = '#1f5a36';
+  ctx.fillStyle = '#1f6a40';
   ctx.fill();
 
   ctx.beginPath();
@@ -84,8 +81,7 @@ export function drawCoverArt(canvas: HTMLCanvasElement): void {
     ctx.fill();
   });
 
-  // Small pomegranate on the right
-  ctx.fillStyle = '#b51e34';
+  ctx.fillStyle = '#c52a42';
   ctx.beginPath();
   ctx.arc(342, 84, 22, 0, Math.PI * 2);
   ctx.fill();
@@ -104,73 +100,90 @@ export function drawCoverArt(canvas: HTMLCanvasElement): void {
 }
 
 export function drawQuestionShape(canvas: HTMLCanvasElement, index: number): void {
-  const w = 400;
-  const h = 136;
+  const w = 520;
+  const h = 210;
   const ctx = prepareCanvas(canvas, w, h);
   if (!ctx) return;
+
+  // Subtle dark velvet backdrop inside canvas for seamless dark glass integration
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, 'rgba(32, 13, 30, 0.96)');
+  bg.addColorStop(1, 'rgba(18, 8, 22, 0.96)');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
 
   ctx.direction = 'rtl';
 
   if (index === 0) {
     // Night & day proportional bar
-    ctx.fillStyle = '#2b1536';
-    ctx.fillRect(22, 42, 208, 52);
-    ctx.fillStyle = '#eab34d';
-    ctx.fillRect(230, 42, 148, 52);
-    ctx.strokeStyle = '#fff';
+    ctx.fillStyle = '#381948';
+    ctx.fillRect(42, 72, 252, 66);
+    ctx.fillStyle = '#e8b34d';
+    ctx.fillRect(294, 72, 184, 66);
+    ctx.strokeStyle = 'rgba(255, 240, 206, 0.65)';
     ctx.lineWidth = 2;
-    ctx.strokeRect(22, 42, 356, 52);
-    ctx.fillStyle = '#fff';
-    ctx.font = `bold 15px ${CANVAS_FONT_FAMILY}`;
+    ctx.strokeRect(42, 72, 436, 66);
+
+    ctx.font = `bold 18px ${CANVAS_FONT_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('شب: ۱۴ ساعت', 126, 68);
-    ctx.fillStyle = '#261710';
-    ctx.fillText('روز: ۱۰ ساعت', 304, 68);
+    ctx.fillStyle = '#fff8ef';
+    ctx.fillText('شب: ۱۴ ساعت', 168, 105);
+    ctx.fillStyle = '#231308';
+    ctx.fillText('روز: ۱۰ ساعت', 386, 105);
+
+    ctx.font = `500 13px ${CANVAS_FONT_FAMILY}`;
+    ctx.fillStyle = 'rgba(244, 197, 106, 0.9)';
+    ctx.fillText('مجموع شبانه‌روز: ۲۴ ساعت', 260, 46);
   } else if (index === 1) {
     // Longest night peak curve
-    ctx.strokeStyle = '#cbb79e';
+    ctx.strokeStyle = 'rgba(244, 197, 106, 0.35)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(28, 108);
-    ctx.lineTo(372, 108);
+    ctx.moveTo(46, 166);
+    ctx.lineTo(474, 166);
     ctx.stroke();
 
-    ctx.strokeStyle = '#8f1d2c';
-    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = '#f4c56a';
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(36, 102);
-    ctx.quadraticCurveTo(200, 4, 364, 102);
+    ctx.moveTo(54, 158);
+    ctx.quadraticCurveTo(260, 10, 466, 158);
     ctx.stroke();
 
-    ctx.fillStyle = 'rgba(217,56,72,0.22)';
+    ctx.fillStyle = 'rgba(217, 56, 78, 0.32)';
     ctx.beginPath();
-    ctx.arc(200, 53, 15, 0, Math.PI * 2);
+    ctx.arc(260, 84, 22, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#d93848';
+    ctx.fillStyle = '#e63b57';
     ctx.beginPath();
-    ctx.arc(200, 53, 7, 0, Math.PI * 2);
+    ctx.arc(260, 84, 9, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#5c1420';
-    ctx.font = `bold 13.5px ${CANVAS_FONT_FAMILY}`;
+    ctx.fillStyle = '#fff8ef';
+    ctx.font = `bold 16px ${CANVAS_FONT_FAMILY}`;
     ctx.textAlign = 'center';
-    ctx.fillText('شب یلدا (اوج)', 200, 29);
+    ctx.fillText('شب یلدا (قله‌ی طول شب)', 260, 44);
   } else if (index === 2) {
     // 8-slice watermelon diagram
-    const cx = 200;
-    const cy = 68;
-    const r = 52;
-    ctx.fillStyle = '#1f5a36';
+    const cx = 260;
+    const cy = 105;
+    const r = 74;
+    ctx.fillStyle = '#1f6a40';
     ctx.beginPath();
-    ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
+    ctx.arc(cx, cy, r + 9, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#d93848';
+    ctx.fillStyle = '#f5eee3';
     ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#fff4df';
-    ctx.lineWidth = 2;
+    ctx.fillStyle = '#cf2e46';
+    ctx.beginPath();
+    ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255, 248, 239, 0.9)';
+    ctx.lineWidth = 2.5;
     for (let k = 0; k < 8; k += 1) {
       const angle = (k * Math.PI) / 4;
       ctx.beginPath();
@@ -178,66 +191,93 @@ export function drawQuestionShape(canvas: HTMLCanvasElement, index: number): voi
       ctx.lineTo(cx + r * Math.cos(angle), cy + r * Math.sin(angle));
       ctx.stroke();
     }
-    ctx.fillStyle = '#fff';
-    ctx.font = `bold 12px ${CANVAS_FONT_FAMILY}`;
+
+    ctx.fillStyle = '#fff8ef';
+    ctx.font = `bold 15px ${CANVAS_FONT_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('۴۵°', cx + 27, cy - 11);
+    ctx.fillText('۴۵°', cx + 38, cy - 16);
   } else if (index === 3) {
     // Plate vs tray radius comparison (r vs 2r)
-    ctx.fillStyle = 'rgba(201,146,44,0.18)';
-    ctx.strokeStyle = '#b37c19';
-    ctx.lineWidth = 2.5;
+    ctx.fillStyle = 'rgba(244, 197, 106, 0.16)';
+    ctx.strokeStyle = '#f4c56a';
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(118, 66, 22, 0, Math.PI * 2);
+    ctx.arc(155, 96, 32, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = 'rgba(143,29,44,0.15)';
-    ctx.strokeStyle = '#8f1d2c';
-    ctx.lineWidth = 2.5;
+    ctx.fillStyle = 'rgba(197, 42, 66, 0.24)';
+    ctx.strokeStyle = '#f06177';
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(270, 66, 44, 0, Math.PI * 2);
+    ctx.arc(348, 96, 64, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#3a2923';
+    // Radius lines
+    ctx.strokeStyle = 'rgba(255, 248, 239, 0.7)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(155, 96);
+    ctx.lineTo(187, 96);
+    ctx.moveTo(348, 96);
+    ctx.lineTo(412, 96);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#fff8ef';
     ctx.direction = 'ltr';
-    ctx.font = `bold 13px ${CANVAS_FONT_FAMILY}`;
+    ctx.font = `bold 16px ${CANVAS_FONT_FAMILY}`;
     ctx.textAlign = 'center';
-    ctx.fillText('r', 118, 110);
-    ctx.fillText('2r', 270, 126);
+    ctx.fillText('r', 155, 152);
+    ctx.fillText('2r', 348, 184);
   } else if (index === 4) {
     // Mixed nuts ratio bar
-    ctx.fillStyle = '#5b8a47';
-    ctx.fillRect(26, 42, 174, 52);
-    ctx.fillStyle = '#a67549';
-    ctx.fillRect(200, 42, 116, 52);
-    ctx.fillStyle = '#6e472c';
-    ctx.fillRect(316, 42, 58, 52);
+    ctx.fillStyle = '#3d8b5c';
+    ctx.fillRect(42, 72, 218, 66);
+    ctx.fillStyle = '#c58b4e';
+    ctx.fillRect(260, 72, 145, 66);
+    ctx.fillStyle = '#7e4d30';
+    ctx.fillRect(405, 72, 73, 66);
+    ctx.strokeStyle = 'rgba(255, 240, 206, 0.5)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(42, 72, 436, 66);
 
-    ctx.fillStyle = '#fff';
-    ctx.font = `bold 13px ${CANVAS_FONT_FAMILY}`;
+    ctx.fillStyle = '#fff8ef';
+    ctx.font = `bold 16px ${CANVAS_FONT_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('پسته ۱۵', 113, 68);
-    ctx.fillText('بادام ۱۰', 258, 68);
-    ctx.fillText('گردو ۵', 345, 68);
+    ctx.fillText('پسته ۱۵', 151, 105);
+    ctx.fillText('بادام ۱۰', 332, 105);
+    ctx.fillText('گردو ۵', 441, 105);
+
+    ctx.font = `500 13px ${CANVAS_FONT_FAMILY}`;
+    ctx.fillStyle = 'rgba(244, 197, 106, 0.9)';
+    ctx.fillText('مجموع کل دانه‌ها: ۳۰ عدد', 260, 46);
   } else {
     // Hafez ghazal category bars
     const items = [
-      { x: 34, w: 138, c: '#8f1d2c', t: 'عاشقانه (۴)' },
-      { x: 182, w: 108, c: '#c9922c', t: 'امیدبخش (۳)' },
-      { x: 300, w: 66, c: '#1e5638', t: 'پند (۱)' },
+      { x: 46, w: 192, c: '#b82942', t: 'عاشقانه (۴)' },
+      { x: 252, w: 146, c: '#c9922c', t: 'امیدبخش (۳)' },
+      { x: 412, w: 66, c: '#21754c', t: 'پند (۱)' },
     ];
-    ctx.font = `bold 12px ${CANVAS_FONT_FAMILY}`;
+    ctx.font = `bold 15px ${CANVAS_FONT_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     items.forEach((item) => {
       ctx.fillStyle = item.c;
-      ctx.fillRect(item.x, 40, item.w, 56);
-      ctx.fillStyle = '#fff';
-      ctx.fillText(item.t, item.x + item.w / 2, 68);
+      ctx.fillRect(item.x, 70, item.w, 72);
+      ctx.strokeStyle = 'rgba(255, 240, 206, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(item.x, 70, item.w, 72);
+      ctx.fillStyle = '#fff8ef';
+      ctx.fillText(item.t, item.x + item.w / 2, 106);
     });
+
+    ctx.font = `500 13px ${CANVAS_FONT_FAMILY}`;
+    ctx.fillStyle = 'rgba(244, 197, 106, 0.9)';
+    ctx.fillText('مجموع غزل‌ها: ۸ غزل', 260, 44);
   }
 }

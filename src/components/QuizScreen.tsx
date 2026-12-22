@@ -1,4 +1,13 @@
-import { useEffect, useRef } from 'react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Image as ImageIcon,
+  Shapes,
+  Volume2,
+  VolumeX,
+  XCircle,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { drawQuestionShape } from '../game/canvasArt';
 import type { YaldaQuestion } from '../game/questions';
 import {
@@ -13,6 +22,8 @@ interface QuizScreenProps {
   totalQuestions: number;
   score: number;
   selectedOption: number | null;
+  muted: boolean;
+  onToggleMute: () => void;
   onPick: (optionIndex: number) => void;
   onNext: () => void;
 }
@@ -23,17 +34,29 @@ export function QuizScreen({
   totalQuestions,
   score,
   selectedOption,
+  muted,
+  onToggleMute,
   onPick,
   onNext,
 }: QuizScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [viewMode, setViewMode] = useState<'art' | 'diagram'>('art');
+  const [imgError, setImgError] = useState(false);
+
   const isAnswered = selectedOption !== null;
   const progressPercent = calculateProgressPercent('playing', questionIndex, totalQuestions);
   const feedback =
     selectedOption !== null ? buildFeedbackMessage(question, selectedOption) : null;
   const isLastQuestion = questionIndex === totalQuestions - 1;
 
+  // Reset to the custom illustration whenever a new question appears
   useEffect(() => {
+    setViewMode('art');
+    setImgError(false);
+  }, [questionIndex]);
+
+  useEffect(() => {
+    if (viewMode !== 'diagram' && !imgError) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     drawQuestionShape(canvas, questionIndex);
@@ -49,21 +72,48 @@ export function QuizScreen({
     return () => {
       cancelled = true;
     };
-  }, [questionIndex]);
+  }, [questionIndex, viewMode, imgError]);
+
+  const showDiagram = viewMode === 'diagram' || imgError;
 
   return (
-    <section aria-label={question.tag} className="text-right">
-      <div className="mb-2.5 flex items-center justify-between text-[13.5px] font-bold text-yalda-muted">
-        <span data-testid="question-counter" className="tabular-nums">
-          معمای {toPersianDigits(questionIndex + 1)} از {toPersianDigits(totalQuestions)}
-        </span>
-        <span data-testid="live-score" className="tabular-nums">
-          امتیاز: {toPersianDigits(score)}
-        </span>
+    <section
+      key={questionIndex}
+      aria-label={question.tag}
+      className="yalda-fade-in text-right"
+    >
+      {/* Clean unboxed top HUD */}
+      <div className="mb-3 flex items-center justify-between gap-4 text-[13.5px] font-medium text-yalda-cream">
+        <div className="flex items-center gap-3">
+          <span data-testid="question-counter" className="tabular-nums">
+            معمای {toPersianDigits(questionIndex + 1)} از {toPersianDigits(totalQuestions)}
+          </span>
+          <span aria-hidden="true" className="text-yalda-gold/40">
+            ·
+          </span>
+          <span data-testid="live-score" className="text-yalda-gold tabular-nums">
+            امتیاز: {toPersianDigits(score)}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={onToggleMute}
+          aria-label={muted ? 'روشن کردن صدا' : 'بی‌صدا کردن'}
+          title={muted ? 'روشن کردن صدا' : 'بی‌صدا کردن'}
+          className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-yalda-gold/25 bg-white/5 text-yalda-cream transition hover:border-yalda-gold/60 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yalda-gold"
+        >
+          {muted ? (
+            <VolumeX className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <Volume2 className="h-4 w-4" aria-hidden="true" />
+          )}
+        </button>
       </div>
 
+      {/* Slim luminous progress bar */}
       <div
-        className="mb-4 h-2 w-full overflow-hidden rounded-full bg-[#eadfd3]"
+        className="mb-3.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={100}
@@ -71,32 +121,67 @@ export function QuizScreen({
         aria-label="پیشرفت مراحل معما"
       >
         <div
-          className="yalda-progress-fill h-full transition-[width] duration-300 ease-out"
+          className="yalda-progress-fill h-full rounded-full transition-[width] duration-300 ease-out"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
 
-      <div className="mb-2 inline-block rounded-full bg-[#fae8ea] px-3 py-1 text-[12px] font-bold text-yalda-ruby">
-        {question.tag}
-      </div>
+      {/* Question kicker & headline */}
+      <div className="mb-1.5 text-[13px] font-medium text-yalda-gold">{question.tag}</div>
 
-      <h2 className="mb-3 text-[18px] leading-[1.7] font-bold text-yalda-ink max-[520px]:text-[16.5px]">
+      <h2 className="mb-3.5 text-[clamp(1.05rem,1.9vw,1.25rem)] leading-[1.7] font-bold text-balance text-yalda-ivory">
         {question.question}
       </h2>
 
-      <div className="yalda-diagram-vis my-3 mb-4 flex items-center justify-center rounded-[18px] px-3 py-2">
-        <canvas
-          ref={canvasRef}
-          data-testid="question-canvas"
-          className="block h-auto w-full max-w-[480px] rounded-[12px]"
-          role="img"
-          aria-label={`نمودار کمکی برای ${question.tag}`}
-        />
+      {/* Bespoke artwork frame with seamless toggle to geometric diagram */}
+      <div className="relative mb-4 aspect-[16/9] w-full overflow-hidden rounded-[18px] border border-yalda-gold/25 bg-[#160816] shadow-[0_18px_42px_rgba(0,0,0,0.42)] sm:max-h-[290px]">
+        {!showDiagram ? (
+          <>
+            <img
+              src={question.imageUrl}
+              alt={question.imageAlt}
+              referrerPolicy="no-referrer"
+              onError={() => setImgError(true)}
+              className="yalda-fade-in h-full w-full object-cover object-center"
+            />
+            <div className="yalda-art-scrim pointer-events-none absolute inset-0" />
+          </>
+        ) : (
+          <div className="yalda-fade-in flex h-full w-full items-center justify-center bg-[#180a19] p-2">
+            <canvas
+              ref={canvasRef}
+              data-testid="question-canvas"
+              className="block h-full w-full rounded-[14px] object-contain"
+              role="img"
+              aria-label={`نمودار کمکی برای ${question.tag}`}
+            />
+          </div>
+        )}
+
+        {!imgError && (
+          <button
+            type="button"
+            onClick={() => setViewMode((prev) => (prev === 'art' ? 'diagram' : 'art'))}
+            className="absolute bottom-3 left-3 inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-yalda-gold/40 bg-[#140714]/78 px-3 py-1.5 text-[12.5px] font-medium whitespace-nowrap text-yalda-ivory backdrop-blur-md transition hover:border-yalda-gold/80 hover:bg-[#1f0c1f]/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yalda-gold"
+          >
+            {viewMode === 'art' ? (
+              <>
+                <Shapes className="h-3.5 w-3.5 text-yalda-gold" aria-hidden="true" />
+                <span>نمودار هندسی</span>
+              </>
+            ) : (
+              <>
+                <ImageIcon className="h-3.5 w-3.5 text-yalda-gold" aria-hidden="true" />
+                <span>تصویر هنری</span>
+              </>
+            )}
+          </button>
+        )}
       </div>
 
+      {/* Glassmorphic 2x2 answer options */}
       <div
-        key={questionIndex}
-        className="grid grid-cols-2 gap-2.5 max-[520px]:grid-cols-1"
+        className="grid grid-cols-2 gap-3 max-[540px]:grid-cols-1"
         role="group"
         aria-label="گزینه‌های پاسخ"
       >
@@ -104,16 +189,28 @@ export function QuizScreen({
           const isSelected = selectedOption === optionIndex;
           const isCorrectOption = optionIndex === question.correctIndex;
 
-          let stateClasses =
-            'border-[#e2d5c7] bg-[#fcf9f5] text-yalda-ink hover:-translate-y-0.5 hover:border-yalda-gold hover:bg-[#fff4df]';
+          let stateClass = 'yalda-glass-option text-yalda-ivory';
+          let icon = null;
+
           if (isAnswered) {
             if (isCorrectOption) {
-              stateClasses =
-                'border-yalda-ok-bd bg-yalda-ok-bg text-yalda-ok-tx font-bold';
+              stateClass = 'yalda-glass-ok text-[#e7fff2] font-bold';
+              icon = (
+                <CheckCircle2
+                  className="h-5 w-5 shrink-0 text-[#5ce8a2]"
+                  aria-hidden="true"
+                />
+              );
             } else if (isSelected) {
-              stateClasses = 'border-yalda-bad-bd bg-yalda-bad-bg text-yalda-bad-tx';
+              stateClass = 'yalda-glass-bad text-[#ffe8ec]';
+              icon = (
+                <XCircle
+                  className="h-5 w-5 shrink-0 text-[#fb7185]"
+                  aria-hidden="true"
+                />
+              );
             } else {
-              stateClasses = 'border-[#e2d5c7] bg-[#fcf9f5] text-yalda-ink opacity-80';
+              stateClass = 'yalda-glass-option text-yalda-muted opacity-55';
             }
           }
 
@@ -124,20 +221,22 @@ export function QuizScreen({
               disabled={isAnswered}
               onClick={() => onPick(optionIndex)}
               aria-pressed={isSelected}
-              className={`cursor-pointer rounded-[13px] border-[1.5px] px-4 py-3 text-right text-[14.5px] leading-[1.55] transition duration-150 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yalda-gold ${stateClasses}`}
+              className={`flex min-h-[54px] cursor-pointer items-center justify-between gap-3 rounded-[14px] px-4 py-3.5 text-right text-[15px] leading-[1.55] disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yalda-gold ${stateClass}`}
             >
-              {optionText}
+              <span>{optionText}</span>
+              {icon}
             </button>
           );
         })}
       </div>
 
+      {/* Frosted glass feedback callout (clean hairline border, no thick side bar) */}
       {feedback && (
         <div
           role="status"
           aria-live="polite"
           data-testid="feedback-box"
-          className="mt-3.5 rounded-[13px] border-r-4 border-yalda-gold bg-[#faf3e8] px-4 py-3 text-[13.5px] leading-[1.8] text-[#3c2e28]"
+          className="yalda-glass-feedback yalda-fade-in mt-4 rounded-[14px] px-4 py-3.5 text-[14px] leading-[1.85] text-yalda-ivory/95"
         >
           {feedback.message}
         </div>
@@ -147,9 +246,10 @@ export function QuizScreen({
         <button
           type="button"
           onClick={onNext}
-          className="yalda-primary-btn mt-3.5 w-full cursor-pointer rounded-[13px] border-0 px-5 py-[15px] text-center text-[16px] font-bold text-white transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yalda-gold"
+          className="yalda-primary-btn yalda-fade-in mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[14px] px-6 py-4 text-[16px] font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yalda-gold"
         >
-          {isLastQuestion ? 'مشاهده‌ی نتیجه‌ی یلدایی' : 'معمای بعدی'}
+          <span>{isLastQuestion ? 'مشاهده‌ی نتیجه‌ی یلدایی' : 'معمای بعدی'}</span>
+          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
       )}
     </section>

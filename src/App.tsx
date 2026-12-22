@@ -1,7 +1,14 @@
-import { useEffect, useReducer } from 'react';
+import { useEffect, useReducer, useState } from 'react';
+import { AnimatedBackground } from './components/AnimatedBackground';
 import { CoverScreen } from './components/CoverScreen';
 import { QuizScreen } from './components/QuizScreen';
 import { ResultScreen } from './components/ResultScreen';
+import {
+  playCorrectChime,
+  playFinishFanfare,
+  playSoftClick,
+  playWrongTone,
+} from './game/audio';
 import { YALDA_QUESTIONS } from './game/questions';
 import { createInitialState, gameReducer } from './game/rules';
 
@@ -11,6 +18,7 @@ function getInitialAutostart(): boolean {
 }
 
 export default function App() {
+  const [muted, setMuted] = useState(false);
   const [state, dispatch] = useReducer(
     (prev: ReturnType<typeof createInitialState>, action: Parameters<typeof gameReducer>[1]) =>
       gameReducer(prev, action),
@@ -27,47 +35,80 @@ export default function App() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
+        playSoftClick(muted);
         dispatch({ type: 'START' });
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [state.phase]);
+  }, [state.phase, muted]);
 
   const currentQuestion = YALDA_QUESTIONS[state.currentIndex];
-  const isGameMode = state.phase === 'playing';
+
+  const handleStart = () => {
+    playSoftClick(muted);
+    dispatch({ type: 'START' });
+  };
+
+  const handlePick = (optionIndex: number) => {
+    if (state.selectedOption !== null || !currentQuestion) return;
+    if (optionIndex === currentQuestion.correctIndex) {
+      playCorrectChime(muted);
+    } else {
+      playWrongTone(muted);
+    }
+    dispatch({ type: 'PICK', optionIndex });
+  };
+
+  const handleNext = () => {
+    if (state.currentIndex === YALDA_QUESTIONS.length - 1) {
+      playFinishFanfare(muted);
+    } else {
+      playSoftClick(muted);
+    }
+    dispatch({ type: 'NEXT' });
+  };
+
+  const maxWidthClass =
+    state.phase === 'title'
+      ? 'max-w-[960px]'
+      : state.phase === 'playing'
+        ? 'max-w-[780px]'
+        : 'max-w-[660px]';
 
   return (
-    <main className="flex min-h-screen w-full items-center justify-center px-[18px] py-[18px]">
-      <div
-        className={`yalda-frame relative w-full rounded-[26px] px-6 pt-7 pb-[26px] transition-[max-width] duration-200 max-[520px]:px-[18px] max-[520px]:py-[22px] ${
-          isGameMode ? 'max-w-[660px]' : 'max-w-[520px]'
-        }`}
-      >
-        {state.phase === 'title' && (
-          <CoverScreen onStart={() => dispatch({ type: 'START' })} />
-        )}
+    <>
+      <AnimatedBackground />
+      <main className="relative z-10 flex min-h-screen w-full items-center justify-center px-5 py-8 max-[520px]:px-3.5 max-[520px]:py-5">
+        <div
+          className={`yalda-glass-card relative w-full rounded-[28px] p-7 transition-[max-width] duration-300 ease-out max-[520px]:rounded-[22px] max-[520px]:p-5 ${maxWidthClass}`}
+        >
+          {state.phase === 'title' && <CoverScreen onStart={handleStart} />}
 
-        {state.phase === 'playing' && currentQuestion && (
-          <QuizScreen
-            question={currentQuestion}
-            questionIndex={state.currentIndex}
-            totalQuestions={YALDA_QUESTIONS.length}
-            score={state.score}
-            selectedOption={state.selectedOption}
-            onPick={(optionIndex) => dispatch({ type: 'PICK', optionIndex })}
-            onNext={() => dispatch({ type: 'NEXT' })}
-          />
-        )}
+          {state.phase === 'playing' && currentQuestion && (
+            <QuizScreen
+              question={currentQuestion}
+              questionIndex={state.currentIndex}
+              totalQuestions={YALDA_QUESTIONS.length}
+              score={state.score}
+              selectedOption={state.selectedOption}
+              muted={muted}
+              onToggleMute={() => setMuted((prev) => !prev)}
+              onPick={handlePick}
+              onNext={handleNext}
+            />
+          )}
 
-        {state.phase === 'gameover' && (
-          <ResultScreen
-            score={state.score}
-            totalQuestions={YALDA_QUESTIONS.length}
-            onReplay={() => dispatch({ type: 'START' })}
-          />
-        )}
-      </div>
-    </main>
+          {state.phase === 'gameover' && (
+            <ResultScreen
+              score={state.score}
+              correctCount={state.correctCount}
+              totalQuestions={YALDA_QUESTIONS.length}
+              onReplay={handleStart}
+            />
+          )}
+        </div>
+      </main>
+    </>
   );
 }

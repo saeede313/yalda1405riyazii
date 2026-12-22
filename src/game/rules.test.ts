@@ -18,12 +18,17 @@ test('toPersianDigits converts ASCII numerals to Persian numerals', () => {
   assert.equal(toPersianDigits('معمای 4 از 6'), 'معمای ۴ از ۶');
 });
 
-test('all 6 questions have valid options and accurate answers', () => {
+test('all 6 questions have valid options, custom artwork, and accurate answers', () => {
   assert.equal(YALDA_QUESTIONS.length, 6);
+  const seenImages = new Set<string>();
   for (const q of YALDA_QUESTIONS) {
     assert.equal(q.options.length, 4);
     assert.ok(q.correctIndex >= 0 && q.correctIndex < q.options.length);
     assert.ok(q.explanation.length > 10);
+    assert.ok(q.imageUrl.startsWith('/src/assets/images/'));
+    assert.ok(q.imageAlt.length > 8);
+    assert.ok(!seenImages.has(q.imageUrl), `Duplicate image URL for question ${q.id}`);
+    seenImages.add(q.imageUrl);
   }
   // Q5 fix verification: 15 pistachios out of 30 nuts = 1 to 2 (index 1)
   assert.equal(YALDA_QUESTIONS[4].options[YALDA_QUESTIONS[4].correctIndex], '۱ به ۲');
